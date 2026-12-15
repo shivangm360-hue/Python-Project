@@ -1,0 +1,45 @@
+attendance = [
+    {
+        "employee_id": 101,
+        "employee_name": "Ravi",
+        "date": "2026-12-15",
+        "check_in": "09:00 AM",
+        "check_out": "06:00 PM",
+        "status": "Present"
+    },
+    {
+        "employee_id": 102,
+        "employee_name": "Priya",
+        "date": "2026-12-15",
+        "check_in": "09:15 AM",
+        "check_out": "06:00 PM",
+        "status": "Present"
+    },
+    {
+        "employee_id": 103,
+        "employee_name": "Kiran",
+        "date": "2026-12-15",
+        "check_in": "09:10 AM",
+        "check_out": "06:00 PM",
+        "status": "Present"
+    },
+    {
+        "employee_id": 104,
+        "employee_name": "Nissi",
+        "date": "2026-12-15",
+        "check_in": "09:30 AM",
+        "check_out": "06:00 PM",
+        "status": "Present"
+    }
+]
+print("SMART HR ATTENDANCE RECORDS")
+print("---------------------------")
+for employee in attendance:
+    print("Employee ID:", employee["employee_id"])
+    print("Employee Name:", employee["employee_name"])
+    print("Date:", employee["date"])
+    print("Check In:", employee["check_in"])
+    print("Check Out:", employee["check_out"])
+    print("Status:", employee["status"])
+    print("---------------------------")
+print("Total Employees:", len(attendance))
