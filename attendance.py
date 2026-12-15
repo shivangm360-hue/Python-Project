@@ -35,6 +35,20 @@ attendance = [
 print("SMART HR ATTENDANCE RECORDS")
 print("---------------------------")
 for employee in attendance:
+def attendance_summary(attendance):
+    total_employees = len(attendance)
+    present_count = 0
+    absent_count = 0
+    for employee in attendance:
+        if employee["status"] == "Present":
+            present_count += 1
+        elif employee["status"] == "Absent":
+            absent_count += 1
+    print("\n--- Attendance Summary ---")
+    print("Total Employees:", total_employees)
+    print("Present Employees:", present_count)
+    print("Absent Employees:", absent_count)
+attendance_summary(attendance)
     print("Employee ID:", employee["employee_id"])
     print("Employee Name:", employee["employee_name"])
     print("Date:", employee["date"])
