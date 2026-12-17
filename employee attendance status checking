@@ -66,3 +66,43 @@ def check_employee_status(employee_id, attendance):
             return
     print("Employee not found")
 check_employee_status(102, attendance)
+leave_requests = [
+    {
+        "employee_id": 101,
+        "employee_name": "Ravi",
+        "leave_type": "Sick Leave",
+        "reason": "Not feeling well",
+        "status": "Pending"
+    },
+    {
+        "employee_id": 102,
+        "employee_name": "Priya",
+        "leave_type": "Casual Leave",
+        "reason": "Personal work",
+        "status": "Pending"
+    },
+    {
+        "employee_id": 103,
+        "employee_name": "Kiran",
+        "leave_type": "Earned Leave",
+        "reason": "Family function",
+        "status": "Pending"
+    },
+    {
+        "employee_id": 104,
+        "employee_name": "Nissi",
+        "leave_type": "Sick Leave",
+        "reason": "Health reason",
+        "status": "Pending"
+    }
+]
+def display_leave_requests(requests):
+    print("\n--- Employee Leave Requests ---")
+    for request in requests:
+        print("Employee ID:", request["employee_id"])
+        print("Employee Name:", request["employee_name"])
+        print("Leave Type:", request["leave_type"])
+        print("Reason:", request["reason"])
+        print("Leave Status:", request["status"])
+        print("----------------------------")
+display_leave_requests(leave_requests)
