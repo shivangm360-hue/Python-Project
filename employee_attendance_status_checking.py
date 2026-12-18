@@ -65,7 +65,7 @@ def check_employee_status(employee_id, attendance):
             print("Employee Name:", employee["employee_name"])
             print("Attendance Status:", employee["status"])
             return
-    print("Employee not found")
+    print("Employee not found with ID:",employee_id)
 check_employee_status(102, attendance)
 leave_requests = [
     {
