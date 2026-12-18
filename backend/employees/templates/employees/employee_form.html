@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add employee</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #222;
+      margin: 0;
+      padding: 32px 16px;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      background: white;
+      padding: 24px;
+      border-radius: 10px;
+    }
+
+    label {
+      display: block;
+      margin-top: 16px;
+      font-weight: bold;
+    }
+
+    input, select {
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+      border: 1px solid #9aa4af;
+      border-radius: 5px;
+      font: inherit;
+    }
+
+    button {
+      margin-top: 24px;
+      padding: 11px 18px;
+      background: #245c9c;
+      color: white;
+      border: 0;
+      border-radius: 5px;
+      font: inherit;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Add employee</h1>
+    <p>Fields marked “required” must be completed.</p>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <label for="employee_code">Employee code (required)</label>
+      <input id="employee_code" name="employee_code"
+             maxlength="20" required>
+
+      <label for="full_name">Full name (required)</label>
+      <input id="full_name" name="full_name"
+             maxlength="150" required>
+
+      <label for="job_title">Job title (required)</label>
+      <input id="job_title" name="job_title"
+             maxlength="100" required>
+
+      <label for="employment_status">Employment status</label>
+      <select id="employment_status" name="employment_status" required>
+        <option value="ACTIVE">Active</option>
+        <option value="ON_LEAVE">On leave</option>
+        <option value="RESIGNED">Resigned</option>
+      </select>
+
+      <label for="joining_date">Joining date (required)</label>
+      <input id="joining_date" name="joining_date"
+             type="date" required>
+
+      <label for="phone">Phone (optional)</label>
+      <input id="phone" name="phone" type="tel" maxlength="15">
+
+      <label for="department">Department (required)</label>
+      <select id="department" name="department" required>
+        <option value="">Choose a department</option>
+        {% for department in departments %}
+          <option value="{{ department.id }}">{{ department.name }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit">Save employee</button>
+    </form>
+  </main>
+</body>
+</html>
