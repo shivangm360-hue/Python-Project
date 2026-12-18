@@ -106,3 +106,16 @@ def display_leave_requests(requests):
         print("Leave Status:", request["status"])
         print("----------------------------")
 display_leave_requests(leave_requests)
+
+def update_leave_status(employee_id, new_status, requests):
+    for request in requests:
+        if request["employee_id"] == employee_id:
+            request["status"] = new_status
+            print("\n--- Leave Status Updated ---")
+            print("Employee ID:", request["employee_id"])
+            print("Employee Name:", request["employee_name"])
+            print("New Leave Status:", request["status"])
+            return
+    print("Leave request not found")
+update_leave_status(101, "Approved", leave_requests)
+update_leave_status(103, "Rejected", leave_requests)
