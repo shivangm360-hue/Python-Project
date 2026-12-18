@@ -1,6 +1,7 @@
+
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User, Department, Employee
+from .models import User, Department, Employee, Attendance
 
 
 @admin.register(User)
@@ -16,3 +17,4 @@ class CustomUserAdmin(UserAdmin):
 
 admin.site.register(Department)
 admin.site.register(Employee)
+admin.site.register(Attendance)
