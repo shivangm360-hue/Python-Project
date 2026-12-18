@@ -1,3 +1,4 @@
+# Smart HR - Employee attendance status checking module
 attendance = [
     {
         "employee_id": 101,
