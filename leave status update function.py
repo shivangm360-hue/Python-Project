@@ -119,3 +119,35 @@ def update_leave_status(employee_id, new_status, requests):
     print("Leave request not found")
 update_leave_status(101, "Approved", leave_requests)
 update_leave_status(103, "Rejected", leave_requests)
+def attendance_and_leave_summary(attendance_list, requests):
+    present = 0
+    absent = 0
+    for employee in attendance_list:
+        status = employee["status"].strip().lower()
+        if status == "present":
+            present += 1
+        elif status == "absent":
+            absent += 1
+
+    approved = 0
+    rejected = 0
+    pending = 0
+    for request in requests:
+        status = request["status"].strip().lower()
+        if status == "approved":
+            approved += 1
+        elif status == "rejected":
+            rejected += 1
+        elif status == "pending":
+            pending += 1
+
+    print("\n--- Attendance & Leave Summary ---")
+    print("Total Attendance Records:", len(attendance_list))
+    print("Present:", present)
+    print("Absent:", absent)
+    print("Total Leave Requests:", len(requests))
+    print("Approved Leaves:", approved)
+    print("Rejected Leaves:", rejected)
+    print("Pending Leaves:", pending)
+
+attendance_and_leave_summary(attendance, leave_requests)
