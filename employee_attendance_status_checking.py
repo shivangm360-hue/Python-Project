@@ -1,0 +1,109 @@
+# Smart HR - Employee attendance status checking module
+attendance = [
+    {
+        "employee_id": 101,
+        "employee_name": "Ravi",
+        "date": "2026-12-15",
+        "check_in": "09:00 AM",
+        "check_out": "06:00 PM",
+        "status": "Present"
+    },
+    {
+        "employee_id": 102,
+        "employee_name": "Priya",
+        "date": "2026-12-15",
+        "check_in": "09:15 AM",
+        "check_out": "06:00 PM",
+        "status": "Present"
+    },
+    {
+        "employee_id": 103,
+        "employee_name": "Kiran",
+        "date": "2026-12-15",
+        "check_in": "09:10 AM",
+        "check_out": "06:00 PM",
+        "status": "Present"
+    },
+    {
+        "employee_id": 104,
+        "employee_name": "Nissi",
+        "date": "2026-12-15",
+        "check_in": "09:30 AM",
+        "check_out": "06:00 PM",
+        "status": "Present"
+    }
+]
+print("SMART HR ATTENDANCE RECORDS")
+print("----------------------------")
+for employee in attendance:
+    print("Employee ID:", employee["employee_id"])
+    print("Employee Name:", employee["employee_name"])
+    print("Date:", employee["date"])
+    print("Check In:", employee["check_in"])
+    print("Check Out:", employee["check_out"])
+    print("Status:", employee["status"])
+    print("----------------------------")
+def attendance_summary(attendance):
+    total_employees = len(attendance)
+    present_count = 0
+    absent_count = 0
+    for employee in attendance:
+        if employee["status"] == "Present":
+            present_count += 1
+        elif employee["status"] == "Absent":
+            absent_count += 1
+    print("\n--- Attendance Summary ---")
+    print("Total Employees:", total_employees)
+    print("Present Employees:", present_count)
+    print("Absent Employees:", absent_count)
+attendance_summary(attendance)
+def check_employee_status(employee_id, attendance):
+    for employee in attendance:
+        if employee["employee_id"] == employee_id:
+            print("\n--- Employee Attendance Status ---")
+            print("Employee ID:", employee["employee_id"])
+            print("Employee Name:", employee["employee_name"])
+            print("Attendance Status:", employee["status"])
+            return
+    print("Employee not found with ID:",employee_id)
+check_employee_status(102, attendance)
+leave_requests = [
+    {
+        "employee_id": 101,
+        "employee_name": "Ravi",
+        "leave_type": "Sick Leave",
+        "reason": "Not feeling well",
+        "status": "Pending"
+    },
+    {
+        "employee_id": 102,
+        "employee_name": "Priya",
+        "leave_type": "Casual Leave",
+        "reason": "Personal work",
+        "status": "Pending"
+    },
+    {
+        "employee_id": 103,
+        "employee_name": "Kiran",
+        "leave_type": "Earned Leave",
+        "reason": "Family function",
+        "status": "Pending"
+    },
+    {
+        "employee_id": 104,
+        "employee_name": "Nissi",
+        "leave_type": "Sick Leave",
+        "reason": "Health reason",
+        "status": "Pending"
+    }
+]
+def display_leave_requests(requests):
+    print("\n--- Employee Leave Requests ---")
+    for request in requests:
+        print("Employee ID:", request["employee_id"])
+        print("Employee Name:", request["employee_name"])
+        print("Leave Type:", request["leave_type"])
+        print("Reason:", request["reason"])
+        print("Leave Status:", request["status"])
+        print("----------------------------")
+display_leave_requests(leave_requests)
