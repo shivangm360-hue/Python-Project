@@ -151,3 +151,36 @@ def attendance_and_leave_summary(attendance_list, requests):
     print("Pending Leaves:", pending)
 
 attendance_and_leave_summary(attendance, leave_requests)
+from datetime import datetime
+
+def check_late_employees(attendance_list, cutoff="09:00 AM"):
+    cutoff_time = datetime.strptime(cutoff, "%I:%M %p")
+    print(f"\n--- Late Check-In Report (After {cutoff}) ---")
+    late_count = 0
+
+    for employee in attendance_list:
+        check_in_str = str(employee.get("check_in") or "").strip()
+        if not check_in_str:
+            continue
+
+        try:
+            check_in_time = datetime.strptime(check_in_str, "%I:%M %p")
+        except ValueError:
+            continue
+
+        if check_in_time > cutoff_time:
+            late_count += 1
+            minutes_late = int((check_in_time - cutoff_time).total_seconds() // 60)
+            print(
+                f"ID: {employee['employee_id']} | "
+                f"Name: {employee['employee_name']} | "
+                f"Check-In: {check_in_str} | "
+                f"Late by: {minutes_late} min"
+            )
+
+    if late_count == 0:
+        print("No late check-ins found.")
+    else:
+        print("Total Late Employees:", late_count)
+
+check_late_employees(attendance, "09:00 AM")
