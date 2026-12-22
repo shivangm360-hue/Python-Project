@@ -226,3 +226,34 @@ def calculate_working_hours(attendance_list, standard_hours=8):
         print("Total Employees Processed:", processed_count)
 
 calculate_working_hours(attendance, standard_hours=8)
+def filter_attendance(attendance_list, target_date=None, target_status=None):
+    print("\n--- Filtered Attendance Records ---")
+    matched = []
+
+    for employee in attendance_list:
+        emp_date = str(employee.get("date") or "").strip()
+        emp_status = str(employee.get("status") or "").strip().lower()
+
+        if target_date and emp_date != target_date.strip():
+            continue
+        if target_status and emp_status != target_status.strip().lower():
+            continue
+
+        matched.append(employee)
+        print(
+            f"ID: {employee.get('employee_id')} | "
+            f"Name: {employee.get('employee_name')} | "
+            f"Date: {emp_date} | "
+            f"Check-In: {employee.get('check_in')} | "
+            f"Status: {employee.get('status')}"
+        )
+
+    if not matched:
+        print("No matching attendance records found.")
+    else:
+        print("Total Matching Records:", len(matched))
+
+    return matched
+
+filter_attendance(attendance, target_date="2026-12-15", target_status="Present")
+filter_attendance(attendance, target_status="Absent")
