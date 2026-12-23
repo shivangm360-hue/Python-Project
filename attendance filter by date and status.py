@@ -184,3 +184,76 @@ def check_late_employees(attendance_list, cutoff="09:00 AM"):
         print("Total Late Employees:", late_count)
 
 check_late_employees(attendance, "09:00 AM")
+from datetime import datetime
+
+def calculate_working_hours(attendance_list, standard_hours=8):
+    print(f"\n--- Working Hours & Overtime Report (Standard: {standard_hours} hrs) ---")
+    standard_minutes = int(standard_hours * 60)
+    processed_count = 0
+
+    for employee in attendance_list:
+        check_in_str = str(employee.get("check_in") or "").strip()
+        check_out_str = str(employee.get("check_out") or "").strip()
+        if not check_in_str or not check_out_str:
+            continue
+
+        try:
+            check_in_time = datetime.strptime(check_in_str, "%I:%M %p")
+            check_out_time = datetime.strptime(check_out_str, "%I:%M %p")
+        except ValueError:
+            continue
+
+        if check_out_time <= check_in_time:
+            continue
+
+        processed_count += 1
+        total_minutes = int((check_out_time - check_in_time).total_seconds() // 60)
+        hours, mins = divmod(total_minutes, 60)
+
+        overtime_minutes = max(0, total_minutes - standard_minutes)
+        ot_hours, ot_mins = divmod(overtime_minutes, 60)
+
+        print(
+            f"ID: {employee['employee_id']} | "
+            f"Name: {employee['employee_name']} | "
+            f"Worked: {hours} hr {mins} min | "
+            f"Overtime: {ot_hours} hr {ot_mins} min"
+        )
+
+    if processed_count == 0:
+        print("No valid check-in/check-out records found.")
+    else:
+        print("Total Employees Processed:", processed_count)
+
+calculate_working_hours(attendance, standard_hours=8)
+def filter_attendance(attendance_list, target_date=None, target_status=None):
+    print("\n--- Filtered Attendance Records ---")
+    matched = []
+
+    for employee in attendance_list:
+        emp_date = str(employee.get("date") or "").strip()
+        emp_status = str(employee.get("status") or "").strip().lower()
+
+        if target_date and emp_date != target_date.strip():
+            continue
+        if target_status and emp_status != target_status.strip().lower():
+            continue
+
+        matched.append(employee)
+        print(
+            f"ID: {employee.get('employee_id')} | "
+            f"Name: {employee.get('employee_name')} | "
+            f"Date: {emp_date} | "
+            f"Check-In: {employee.get('check_in')} | "
+            f"Status: {employee.get('status')}"
+        )
+
+    if not matched:
+        print("No matching attendance records found.")
+    else:
+        print("Total Matching Records:", len(matched))
+
+    return matched
+
+filter_attendance(attendance, target_date="2026-12-15", target_status="Present")
+filter_attendance(attendance, target_status="Absent")
