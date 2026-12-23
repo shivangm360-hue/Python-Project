@@ -1,6 +1,7 @@
 
 from django.db import transaction
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import (
     User,
@@ -14,43 +15,7 @@ from .models import (
 )
 
 
-# Attendance Serializer
-class AttendanceSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Attendance
-        fields = [
-            'id',
-            'employee',
-            'date',
-            'check_in',
-            'check_out',
-            'status',
-        ]
-        read_only_fields = ['id']
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        request = self.context.get('request')
-
-        if request and request.user.is_authenticated:
-            if request.user.role == User.Role.EMPLOYEE:
-                self.fields['employee'].read_only = True
-
-
-# Department Serializer
-class DepartmentSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Department
-        fields = [
-            'id',
-            'name',
-        ]
-
-
-# Employee Create Serializer
+# 1. Employee Create Serializer
 class EmployeeCreateSerializer(serializers.ModelSerializer):
 
     username = serializers.CharField(max_length=150)
@@ -59,9 +24,7 @@ class EmployeeCreateSerializer(serializers.ModelSerializer):
         write_only=True,
         min_length=8
     )
-    role = serializers.ChoiceField(
-        choices=User.Role.choices
-    )
+
     department = serializers.PrimaryKeyRelatedField(
         queryset=Department.objects.all()
     )
@@ -72,7 +35,6 @@ class EmployeeCreateSerializer(serializers.ModelSerializer):
             'username',
             'email',
             'password',
-            'role',
             'full_name',
             'employee_code',
             'department',
@@ -83,115 +45,126 @@ class EmployeeCreateSerializer(serializers.ModelSerializer):
         ]
 
     def validate_username(self, value):
-        if User.objects.filter(username=value).exists():
+        value = value.strip()
+
+        if User.objects.filter(username__iexact=value).exists():
             raise serializers.ValidationError(
                 "Username already exists."
             )
+
+        return value
+
+    def validate_email(self, value):
+        value = value.strip()
+
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError(
+                "Email address already exists."
+            )
+
         return value
 
     def validate_employee_code(self, value):
-        if Employee.objects.filter(
-            employee_code=value
-        ).exists():
+        if Employee.objects.filter(employee_code=value).exists():
             raise serializers.ValidationError(
                 "Employee code already exists."
             )
+
         return value
 
     @transaction.atomic
     def create(self, validated_data):
-
         username = validated_data.pop('username')
         email = validated_data.pop('email')
         password = validated_data.pop('password')
-        role = validated_data.pop('role')
 
         user = User.objects.create_user(
             username=username,
             email=email,
             password=password,
-            role=role
+            role=User.Role.EMPLOYEE
         )
 
         employee = Employee.objects.create(
             user=user,
-            phone=validated_data.pop('phone', ''),
             **validated_data
         )
 
         return employee
 
 
-# Leave Type Serializer
+# 2. Department Serializer
+class DepartmentSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Department
+        fields = '__all__'
+
+
+# 3. Attendance Serializer
+class AttendanceSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Attendance
+        fields = '__all__'
+
+
+# 4. Leave Type Serializer
 class LeaveTypeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = LeaveType
-        fields = [
-            'id',
-            'name',
-            'yearly_quota',
-        ]
+        fields = '__all__'
 
 
-# Leave Request Serializer
+# 5. Leave Request Serializer
 class LeaveRequestSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = LeaveRequest
-        fields = [
-            'id',
-            'employee',
-            'leave_type',
-            'start_date',
-            'end_date',
-            'reason',
-            'status',
-            'approver_note',
-        ]
-
-        read_only_fields = [
-            'id',
-            'employee',
-            'status',
-            'approver_note',
-        ]
+        fields = '__all__'
+        read_only_fields = ['status', 'approver_note']
 
 
-# Leave Status History Serializer
+# 6. Leave Status History Serializer
 class LeaveStatusHistorySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = LeaveStatusHistory
-        fields = [
-            'id',
-            'leave_request',
-            'old_status',
-            'new_status',
-            'changed_by',
-            'changed_at',
-        ]
-
-        read_only_fields = [
-            'id',
-            'changed_at',
-        ]
+        fields = '__all__'
+        read_only_fields = ['changed_at']
 
 
-# Audit Log Serializer
+# 7. Audit Log Serializer
 class AuditLogSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AuditLog
-        fields = [
-            'id',
-            'user',
-            'action',
-            'entity',
-            'record_id',
-            'old_values',
-            'new_values',
-            'timestamp',
-        ]
+        fields = '__all__'
+        read_only_fields = ['timestamp']
+        # Custom JWT Login Serializer
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
-        read_only_fields = fields
+    def validate(self, attrs):
+
+        data = super().validate(attrs)
+
+        user = self.user
+
+        # Check employee account status
+        if user.role == User.Role.EMPLOYEE:
+
+            try:
+                employee = user.employee
+
+            except Employee.DoesNotExist:
+                raise serializers.ValidationError(
+                    "Employee profile not found."
+                )
+
+            if employee.employment_status == Employee.EmploymentStatus.RESIGNED:
+                raise serializers.ValidationError(
+                    "Your account is blocked because your employment status is Resigned."
+                )
+
+        return data

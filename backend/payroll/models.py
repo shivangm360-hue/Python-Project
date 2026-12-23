@@ -159,3 +159,54 @@ class Payslip(models.Model):
 
     def __str__(self):
         return f'Payslip - {self.payroll_record}'
+    
+# Salary History Model
+class SalaryHistory(models.Model):
+
+    employee = models.ForeignKey(
+        'employees.Employee',
+        on_delete=models.CASCADE,
+        related_name='salary_history'
+    )
+
+    component = models.ForeignKey(
+        SalaryComponent,
+        on_delete=models.PROTECT,
+        related_name='salary_history'
+    )
+
+    old_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    new_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    changed_by = models.ForeignKey(
+        'employees.User',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='salary_changes'
+    )
+
+    changed_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    reason = models.TextField(
+        blank=True
+    )
+
+    class Meta:
+        ordering = ['-changed_at']
+
+    def __str__(self):
+        return (
+            f'{self.employee.full_name} - '
+            f'{self.component.name}: '
+            f'{self.old_amount} to {self.new_amount}'
+        )
