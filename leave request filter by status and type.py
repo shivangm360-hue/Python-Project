@@ -257,3 +257,34 @@ def filter_attendance(attendance_list, target_date=None, target_status=None):
 
 filter_attendance(attendance, target_date="2026-12-15", target_status="Present")
 filter_attendance(attendance, target_status="Absent")
+def filter_leaves_by_status(requests, target_status=None, leave_type=None):
+    print("\n--- Filtered Leave Requests ---")
+    matched = []
+
+    for request in requests:
+        req_status = str(request.get("status") or "").strip().lower()
+        req_type = str(request.get("leave_type") or "").strip().lower()
+
+        if target_status and req_status != target_status.strip().lower():
+            continue
+        if leave_type and req_type != leave_type.strip().lower():
+            continue
+
+        matched.append(request)
+        print(
+            f"ID: {request.get('employee_id')} | "
+            f"Name: {request.get('employee_name')} | "
+            f"Type: {request.get('leave_type')} | "
+            f"Reason: {request.get('reason')} | "
+            f"Status: {request.get('status')}"
+        )
+
+    if not matched:
+        print("No matching leave requests found.")
+    else:
+        print("Total Matching Leave Requests:", len(matched))
+
+    return matched
+
+filter_leaves_by_status(leave_requests, target_status="Pending")
+filter_leaves_by_status(leave_requests, leave_type="Sick Leave")
