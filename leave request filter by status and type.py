@@ -288,3 +288,95 @@ def filter_leaves_by_status(requests, target_status=None, leave_type=None):
 
 filter_leaves_by_status(leave_requests, target_status="Pending")
 filter_leaves_by_status(leave_requests, leave_type="Sick Leave")
+def generate_employee_report(employee_id, attendance_list, requests):
+    emp_attendance = [
+        record for record in attendance_list
+        if record.get("employee_id") == employee_id
+    ]
+    emp_leaves = [
+        req for req in requests
+        if req.get("employee_id") == employee_id
+    ]
+
+    if not emp_attendance and not emp_leaves:
+        print(f"\nNo attendance or leave records found for Employee ID: {employee_id}")
+        return
+
+    emp_name = (
+        emp_attendance[0].get("employee_name", "Unknown")
+        if emp_attendance
+        else emp_leaves[0].get("employee_name", "Unknown")
+    )
+
+    print(f"\n=== Employee Full Report: {emp_name} (ID: {employee_id}) ===")
+
+    if emp_attendance:
+        present_days = sum(
+            1 for r in emp_attendance
+            if str(r.get("status") or "").strip().lower() == "present"
+        )
+        total_days = len(emp_attendance)
+        attendance_pct = (present_days / total_days) * 100
+        print(f"Attendance Rate: {attendance_pct:.1f}% ({present_days}/{total_days} days present)")
+        print("Attendance History:")
+        for r in emp_attendance:
+            print(
+                f"  - Date: {r.get('date')} | "
+                f"In: {r.get('check_in')} | "
+                f"Out: {r.get('check_out')} | "
+                f"Status: {r.get('status')}"
+            )
+    else:
+        print("Attendance History: No records")
+
+    if emp_leaves:
+        print("Leave History:")
+        for req in emp_leaves:
+            print(
+                f"  - Type: {req.get('leave_type')} | "
+                f"Reason: {req.get('reason')} | "
+                f"Status: {req.get('status')}"
+            )
+    else:
+        print("Leave History: No requests")
+
+generate_employee_report(101, attendance, leave_requests)
+generate_employee_report(102, attendance, leave_requests)
+import csv
+import json
+
+def export_reports(
+    attendance_list,
+    requests,
+    csv_file="attendance_report.csv",
+    json_file="employee_summary.json",
+):
+    attendance_fields = [
+        "employee_id",
+        "employee_name",
+        "date",
+        "check_in",
+        "check_out",
+        "status",
+    ]
+    with open(csv_file, mode="w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(
+            file, fieldnames=attendance_fields, extrasaction="ignore"
+        )
+        writer.writeheader()
+        writer.writerows(attendance_list)
+
+    report_data = {
+        "total_attendance_records": len(attendance_list),
+        "total_leave_requests": len(requests),
+        "attendance": attendance_list,
+        "leave_requests": requests,
+    }
+    with open(json_file, mode="w", encoding="utf-8") as file:
+        json.dump(report_data, file, indent=4)
+
+    print("\n--- Reports Exported Successfully ---")
+    print("CSV file saved:", csv_file)
+    print("JSON file saved:", json_file)
+
+export_reports(attendance, leave_requests)
