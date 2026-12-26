@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Grove • People operations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#193e36;font:15px/1.55 system-ui}aside{background:#103f35;color:white;width:225px;position:fixed;inset:0 auto 0 0;padding:30px 20px;overflow:auto}main{margin-left:225px;padding:36px 5%;max-width:1500px}h1,h2,h3{letter-spacing:-.04em;margin:0 0 16px;line-height:1.25}h1{font-size:35px}h2{font-size:21px}small,label{font-size:13px;color:#587269}aside small{color:#b7d5c9}button,input,select,a{font:inherit;border:1px solid #d7e2da;border-radius:9px;padding:10px 14px;background:white;color:inherit;max-width:100%}button{cursor:pointer;background:#14614c;color:white;border:0;font-weight:600}button:hover{filter:brightness(1.12)}aside button{display:block;width:100%;text-align:left;margin:4px 0;background:transparent;color:#d2e5db}aside button:hover,.on{background:#cff19b;color:#103f35}section{background:white;border:1px solid #dee7df;border-radius:18px;padding:24px;overflow:auto;margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));column-gap:18px}.row,form{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:18px}label{display:grid;gap:5px}input,select{font-size:15px;color:#193e36}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:14px}td,th{padding:13px 10px;border-bottom:1px solid #e8eeea}th{color:#61766e;background:#f7faf7}.tag{padding:5px 10px;background:#e5f4e7;border-radius:30px;font-size:13px}.Pending{background:#fff1ce}.Rejected{background:#ffe0db}.hero{background:#dff2bd;padding:30px;border:0}.hero b{font-size:36px;display:block}.hero .row{justify-content:space-between;margin:0}aside h1{margin-bottom:38px}hr{border:0;border-top:1px solid #ffffff30;margin:24px 0}.track{background:#eef2ec;height:11px;border-radius:9px;margin:6px 0 14px}.track div{height:100%;border-radius:9px}#note{position:fixed;right:22px;bottom:22px;background:#193e36;color:white;border-radius:10px;padding:14px 23px;max-width:90%;z-index:4}#note:empty{display:none}.login{margin:10vh auto;width:min(450px,92%);padding:38px}.login form{display:grid}.login h1{font-size:44px}.login label{margin-top:10px}body:has(.login){background:#103f35} @media(max-width:780px){aside{position:static;width:auto;padding:16px}aside h1{margin-bottom:8px}aside button{width:auto;display:inline-block;padding:8px}main{margin:0;padding:18px}hr{display:none}section{padding:16px}}
+</style>
+<div id="app"></div><div id="note" role="alert"></div>
+<script>
+let S,page='Overview',timer,month,me,manager
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function toast(x){note.textContent=x;clearTimeout(timer);timer=setTimeout(()=>note.textContent='',4400)}
+const btn=(label,code)=>'<button type=button onclick="'+code+'">'+label+'</button>'
+const input=(k,label,type='text',v='')=>'<label>'+label+'<input required name="'+k+'" type="'+type+'" value="'+v+'" '+(type=='number'?'min=0 max=10000000':'maxlength=80')+'></label>'
+const select=(k,label,opts)=>'<label>'+label+'<select required name="'+k+'">'+opts.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')+'</select></label>'
+const form=(a,fields,label)=>'<form data-action="'+a+'">'+fields+'<button>'+label+'</button></form>'
+const card=(title,body)=>'<section><h2>'+title+'</h2>'+body+'</section>'
+const table=(heads,data)=>data.length?'<table><tr>'+heads.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr>'+data.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>':'<small>No records yet</small>'
+const person=id=>esc(S.people.find(x=>x.id==id)?.name)
+function login(){
+ page='Overview'
+ app.innerHTML='<section class=login><h1>✳ Grove</h1><h2>Sign in to your workspace</h2><small>Demo password • Grove123</small>'+form('login',select('role','Demo account',['Admin','HR','Employee'].map(r=>[r,r]))+input('password','Password','password','Grove123'),'Sign in →')+'<small>Local demo · Fictional employee data</small></section>'
+}
+async function run(a,d={}){
+ let r=await fetch('/'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+ if(!r.ok){if(r.status==401)login();if(a!='state')toast(await r.json());return}
+ if(r.headers.has('Content-Disposition')){
+ let link=document.createElement('a');link.href=URL.createObjectURL(await r.blob());link.download=r.headers.get('Content-Disposition').split('=')[1];link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);return}
+ if(a=='logout'){login();return}
+ if(a!='state'){if(a!='login')toast('Saved successfully');return run('state')}
+ S=await r.json();manager=S.role!='Employee';me=person(S.uid);month??=S.today.slice(0,7);draw()
+}
+document.onsubmit=e=>{e.preventDefault();run(e.target.dataset.action,Object.fromEntries(new FormData(e.target)))}
+function go(p){page=p;run('state')}
+function draw(){
+ let pages=['Overview']
+ app.innerHTML=`<aside><h1>✳ Grove</h1><small>WORKSPACE</small><br>`+pages.map(p=>btn(p,"go('"+p+"')").replace('<button',p==page?'<button class=on':'<button')).join('')+'<hr><b>'+me+'</b><br><small>'+S.role+' account</small><br>'+btn('Sign out ↗',"run('logout')")+'</aside><main><small>GROVE &nbsp; / &nbsp; '+S.role.toUpperCase()+' &nbsp; · &nbsp; '+S.today+'</small><h1 style="margin-top:10px">'+(page=='Overview'?({Admin:'Company overview',HR:'People operations',Employee:'My workspace'})[S.role]:page)+'</h1><div id="view"></div></main>'
+ let v=document.getElementById('view'),pending=S.leave.filter(x=>x.status=='Pending').length
+ if(page=='Overview'){
+   v.innerHTML='<section class=hero><h2>Welcome, '+me+'</h2>'+({Admin:'Manage company records and departments.',HR:'Coordinate staffing and leave decisions.',Employee:'Track your own shifts, requests and salary.'})[S.role]+'</section>'+card('Available features',pages.slice(1).map(x=>btn(x,"go('"+x+"')")).join(' ') || 'Role-based login is ready. The next update adds the staff directory.')
+ }
+}
+run('state')
+</script>
