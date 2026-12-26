@@ -380,3 +380,119 @@ def export_reports(
     print("JSON file saved:", json_file)
 
 export_reports(attendance, leave_requests)
+from datetime import datetime
+
+
+def add_new_attendance(
+    attendance_list,
+    employee_id,
+    employee_name,
+    date,
+    check_in="",
+    check_out="",
+    status="Present",
+):
+    if not isinstance(employee_id, int) or isinstance(employee_id, bool) or employee_id <= 0:
+        print("Invalid employee ID.")
+        return False
+
+    employee_name = str(employee_name or "").strip()
+    date_str = str(date or "").strip()
+    check_in_str = str(check_in or "").strip()
+    check_out_str = str(check_out or "").strip()
+    status_str = str(status or "").strip().title()
+
+    valid_statuses = {"Present", "Absent", "Half Day", "Late"}
+    if not employee_name or status_str not in valid_statuses:
+        print("Invalid employee name or attendance status.")
+        return False
+
+    try:
+        datetime.strptime(date_str, "%Y-%m-%d")
+    except ValueError:
+        print("Invalid date format. Use YYYY-MM-DD.")
+        return False
+
+    for record in attendance_list:
+        if (
+            record.get("employee_id") == employee_id
+            and str(record.get("date") or "").strip() == date_str
+        ):
+            print(f"Duplicate entry: ID {employee_id} already marked on {date_str}.")
+            return False
+
+    if status_str != "Absent":
+        try:
+            in_time = datetime.strptime(check_in_str, "%I:%M %p")
+            out_time = datetime.strptime(check_out_str, "%I:%M %p")
+        except ValueError:
+            print("Invalid time format. Use HH:MM AM/PM.")
+            return False
+
+        if out_time <= in_time:
+            print("Check-out time must be after check-in time.")
+            return False
+
+    new_record = {
+        "employee_id": employee_id,
+        "employee_name": employee_name,
+        "date": date_str,
+        "check_in": check_in_str,
+        "check_out": check_out_str,
+        "status": status_str,
+    }
+    attendance_list.append(new_record)
+    print(f"Added attendance: {employee_name} (ID: {employee_id}) on {date_str} - {status_str}")
+    return True
+
+
+def add_leave_request(
+    requests,
+    employee_id,
+    employee_name,
+    leave_type,
+    reason,
+    status="Pending",
+):
+    if not isinstance(employee_id, int) or isinstance(employee_id, bool) or employee_id <= 0:
+        print("Invalid employee ID.")
+        return False
+
+    employee_name = str(employee_name or "").strip()
+    leave_type_str = str(leave_type or "").strip()
+    reason_str = str(reason or "").strip()
+    status_str = str(status or "").strip().title()
+
+    valid_statuses = {"Pending", "Approved", "Rejected"}
+    if (
+        not employee_name
+        or not leave_type_str
+        or not reason_str
+        or status_str not in valid_statuses
+    ):
+        print("Invalid leave request details.")
+        return False
+
+    for req in requests:
+        if (
+            req.get("employee_id") == employee_id
+            and str(req.get("leave_type") or "").strip().lower() == leave_type_str.lower()
+            and str(req.get("status") or "").strip().lower() == "pending"
+        ):
+            print(f"Duplicate pending {leave_type_str} already exists for ID {employee_id}.")
+            return False
+
+    new_request = {
+        "employee_id": employee_id,
+        "employee_name": employee_name,
+        "leave_type": leave_type_str,
+        "reason": reason_str,
+        "status": status_str,
+    }
+    requests.append(new_request)
+    print(f"Added leave request: {employee_name} (ID: {employee_id}) - {leave_type_str} ({status_str})")
+    return True
+
+add_new_attendance(attendance, 105, "Arjun", "2026-12-26", "09:05 AM", "06:00 PM", "Present")
+add_new_attendance(attendance, 101, "Ravi", "2026-12-15", "09:00 AM", "06:00 PM", "Present")
+add_leave_request(leave_requests, 105, "Arjun", "Casual Leave", "Personal travel")
