@@ -496,3 +496,92 @@ def add_leave_request(
 add_new_attendance(attendance, 105, "Arjun", "2026-12-26", "09:05 AM", "06:00 PM", "Present")
 add_new_attendance(attendance, 101, "Ravi", "2026-12-15", "09:00 AM", "06:00 PM", "Present")
 add_leave_request(leave_requests, 105, "Arjun", "Casual Leave", "Personal travel")
+def search_employee(query, attendance_list, requests):
+    if query is None or isinstance(query, bool):
+        print("Please provide a valid employee ID or name to search.")
+        return {"attendance": [], "leave_requests": []}
+
+    query_str = str(query).strip()
+    if not query_str:
+        print("Please provide a valid employee ID or name to search.")
+        return {"attendance": [], "leave_requests": []}
+
+    query_lower = query_str.lower()
+    is_id_search = query_str.isdigit()
+    target_id = int(query_str) if is_id_search else None
+
+    matched_attendance = []
+    for record in attendance_list:
+        rec_id = record.get("employee_id")
+        rec_name = str(record.get("employee_name") or "").strip().lower()
+        if (is_id_search and rec_id == target_id) or (
+            not is_id_search and query_lower in rec_name
+        ):
+            matched_attendance.append(record)
+
+    matched_leaves = []
+    for req in requests:
+        req_id = req.get("employee_id")
+        req_name = str(req.get("employee_name") or "").strip().lower()
+        if (is_id_search and req_id == target_id) or (
+            not is_id_search and query_lower in req_name
+        ):
+            matched_leaves.append(req)
+
+    print(f"\n--- Search Results for '{query_str}' ---")
+    if not matched_attendance and not matched_leaves:
+        print("No matching employee records found.")
+        return {"attendance": [], "leave_requests": []}
+
+    if matched_attendance:
+        print("Attendance Records:")
+        for record in matched_attendance:
+            print(
+                f"  - ID: {record.get('employee_id')} | "
+                f"Name: {record.get('employee_name')} | "
+                f"Date: {record.get('date')} | "
+                f"Status: {record.get('status')}"
+            )
+
+    if matched_leaves:
+        print("Leave Requests:")
+        for req in matched_leaves:
+            print(
+                f"  - ID: {req.get('employee_id')} | "
+                f"Name: {req.get('employee_name')} | "
+                f"Type: {req.get('leave_type')} | "
+                f"Status: {req.get('status')}"
+            )
+
+    return {"attendance": matched_attendance, "leave_requests": matched_leaves}
+
+
+def delete_attendance_record(attendance_list, employee_id, date):
+    if not isinstance(employee_id, int) or isinstance(employee_id, bool) or employee_id <= 0:
+        print("Invalid employee ID.")
+        return False
+
+    date_str = str(date or "").strip()
+    if not date_str:
+        print("Invalid date.")
+        return False
+
+    for index, record in enumerate(attendance_list):
+        if (
+            record.get("employee_id") == employee_id
+            and str(record.get("date") or "").strip() == date_str
+        ):
+            removed = attendance_list.pop(index)
+            print(
+                f"\nDeleted attendance record: {removed.get('employee_name')} "
+                f"(ID: {employee_id}) on {date_str}"
+            )
+            return True
+
+    print(f"\nNo attendance record found for ID {employee_id} on {date_str}.")
+    return False
+
+
+search_employee("Priya", attendance, leave_requests)
+search_employee(103, attendance, leave_requests)
+delete_attendance_record(attendance, 105, "2026-12-26")
