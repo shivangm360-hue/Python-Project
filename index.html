@@ -30,12 +30,19 @@ async function run(a,d={}){
 document.onsubmit=e=>{e.preventDefault();run(e.target.dataset.action,Object.fromEntries(new FormData(e.target)))}
 function go(p){page=p;run('state')}
 function draw(){
- let pages=['Overview']
+ let pages=['Overview',...(manager?['Directory']:[])]
  app.innerHTML=`<aside><h1>✳ Grove</h1><small>WORKSPACE</small><br>`+pages.map(p=>btn(p,"go('"+p+"')").replace('<button',p==page?'<button class=on':'<button')).join('')+'<hr><b>'+me+'</b><br><small>'+S.role+' account</small><br>'+btn('Sign out ↗',"run('logout')")+'</aside><main><small>GROVE &nbsp; / &nbsp; '+S.role.toUpperCase()+' &nbsp; · &nbsp; '+S.today+'</small><h1 style="margin-top:10px">'+(page=='Overview'?({Admin:'Company overview',HR:'People operations',Employee:'My workspace'})[S.role]:page)+'</h1><div id="view"></div></main>'
  let v=document.getElementById('view'),pending=S.leave.filter(x=>x.status=='Pending').length
  if(page=='Overview'){
    v.innerHTML='<section class=hero><h2>Welcome, '+me+'</h2>'+({Admin:'Manage company records and departments.',HR:'Coordinate staffing and leave decisions.',Employee:'Track your own shifts, requests and salary.'})[S.role]+'</section>'+card('Available features',pages.slice(1).map(x=>btn(x,"go('"+x+"')")).join(' ') || 'Role-based login is ready. The next update adds the staff directory.')
  }
+ if(page=='Directory'){
+ v.innerHTML=(S.role=='Admin'?card('New department',form('department',input('department','Department name'),'Add department')):'')+card('New employee',form('add',input('name','Full name')+input('email','Work email','email')+select('dept','Department',S.departments.map(x=>[x.name,x.name])),'Add employee'))+card('All employees','<div class=row oninput="filterStaff()"><input id=query placeholder="Search name or email">'+select('filter','Department',[['','All departments'],...S.departments.map(x=>[x.name,x.name])])+'</div><div id=staff></div>');filterStaff()
+ }
+}
+function filterStaff(){
+ let term=document.querySelector('#query').value.toLowerCase(),dep=document.querySelector('[name=filter]').value
+ document.querySelector('#staff').innerHTML=table('ID|Name|Email|Department|Joined',S.people.filter(x=>(!dep||x.dept==dep)&&(x.name+' '+x.email).toLowerCase().includes(term)).map(x=>[x.id,esc(x.name),esc(x.email),esc(x.dept),x.joined]))
 }
 run('state')
 </script>
