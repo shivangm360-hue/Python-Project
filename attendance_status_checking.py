@@ -585,3 +585,130 @@ def delete_attendance_record(attendance_list, employee_id, date):
 search_employee("Priya", attendance, leave_requests)
 search_employee(103, attendance, leave_requests)
 delete_attendance_record(attendance, 105, "2026-12-26")
+def _read_employee_id():
+    emp_text = input("Employee ID: ").strip()
+    try:
+        emp_id = int(emp_text)
+    except ValueError:
+        print("Please enter a valid numeric ID.")
+        return None
+    if emp_id <= 0:
+        print("Employee ID must be positive.")
+        return None
+    return emp_id
+
+def run_menu():
+    while True:
+        print("\n=== Employee Attendance & Leave Menu ===")
+        print("1. Attendance & Leave Summary")
+        print("2. Late Check-In Report")
+        print("3. Working Hours & Overtime Report")
+        print("4. Filter Attendance (Date / Status)")
+        print("5. Filter Leave Requests (Status / Type)")
+        print("6. Generate Employee Full Report")
+        print("7. Search Employee (Name / ID)")
+        print("8. Add New Attendance")
+        print("9. Add New Leave Request")
+        print("10. Update Leave Status")
+        print("11. Delete Attendance Record")
+        print("12. Export CSV & JSON Reports")
+        print("0. Exit")
+
+        choice = input("Enter option (0-12): ").strip()
+
+        if choice == "1":
+            attendance_and_leave_summary(attendance, leave_requests)
+
+        elif choice == "2":
+            cutoff = input("Cutoff time (default 09:00 AM): ").strip() or "09:00 AM"
+            try:
+                check_late_employees(attendance, cutoff)
+            except ValueError:
+                print("Invalid time format. Use HH:MM AM/PM (e.g. 09:00 AM).")
+
+        elif choice == "3":
+            hours_text = input("Standard hours (default 8): ").strip()
+            try:
+                standard_hours = float(hours_text) if hours_text else 8
+                if standard_hours <= 0:
+                    print("Hours must be positive. Using default 8.")
+                    standard_hours = 8
+            except ValueError:
+                print("Invalid hours. Using default 8.")
+                standard_hours = 8
+            calculate_working_hours(attendance, standard_hours=standard_hours)
+
+        elif choice == "4":
+            date_val = input("Date YYYY-MM-DD (blank for all): ").strip() or None
+            status_val = input("Status Present/Absent (blank for all): ").strip() or None
+            filter_attendance(attendance, target_date=date_val, target_status=status_val)
+
+        elif choice == "5":
+            status_val = input("Status Pending/Approved/Rejected (blank for all): ").strip() or None
+            type_val = input("Leave type (blank for all): ").strip() or None
+            filter_leaves_by_status(leave_requests, target_status=status_val, leave_type=type_val)
+
+        elif choice == "6":
+            emp_id = _read_employee_id()
+            if emp_id is not None:
+                generate_employee_report(emp_id, attendance, leave_requests)
+
+        elif choice == "7":
+            query = input("Enter Employee ID or Name: ").strip()
+            search_employee(query, attendance, leave_requests)
+
+        elif choice == "8":
+            emp_id = _read_employee_id()
+            if emp_id is None:
+                continue
+            name = input("Employee Name: ").strip()
+            date_val = input("Date (YYYY-MM-DD): ").strip()
+            status_val = input("Status (Present/Absent/Half Day/Late): ").strip() or "Present"
+            if status_val.title() == "Absent":
+                check_in, check_out = "", ""
+            else:
+                check_in = input("Check-In (e.g. 09:00 AM): ").strip()
+                check_out = input("Check-Out (e.g. 06:00 PM): ").strip()
+            add_new_attendance(
+                attendance, emp_id, name, date_val, check_in, check_out, status_val
+            )
+
+        elif choice == "9":
+            emp_id = _read_employee_id()
+            if emp_id is None:
+                continue
+            name = input("Employee Name: ").strip()
+            leave_type = input("Leave Type (Sick/Casual/Earned Leave): ").strip()
+            reason = input("Reason: ").strip()
+            add_leave_request(leave_requests, emp_id, name, leave_type, reason)
+
+        elif choice == "10":
+            emp_id = _read_employee_id()
+            if emp_id is None:
+                continue
+            new_status = input("New Status (Approved/Rejected/Pending): ").strip().title()
+            if new_status not in {"Approved", "Rejected", "Pending"}:
+                print("Invalid status. Use Approved, Rejected, or Pending.")
+                continue
+            update_leave_status(emp_id, new_status, leave_requests)
+
+        elif choice == "11":
+            emp_id = _read_employee_id()
+            if emp_id is None:
+                continue
+            date_val = input("Date to delete (YYYY-MM-DD): ").strip()
+            delete_attendance_record(attendance, emp_id, date_val)
+
+        elif choice == "12":
+            export_reports(attendance, leave_requests)
+
+        elif choice == "0":
+            print("Exiting Employee Attendance Menu.")
+            break
+
+        else:
+            print("Invalid option. Please choose 0 to 12.")
+
+if __name__ == "__main__":
+    run_menu()
+    
