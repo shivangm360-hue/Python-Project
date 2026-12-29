@@ -30,7 +30,7 @@ async function run(a,d={}){
 document.onsubmit=e=>{e.preventDefault();run(e.target.dataset.action,Object.fromEntries(new FormData(e.target)))}
 function go(p){page=p;run('state')}
 function draw(){
- let pages=['Overview',...(manager?['Directory']:[])]
+ let pages=['Overview',...(manager?['Directory']:[]),'Attendance']
  app.innerHTML=`<aside><h1>✳ Grove</h1><small>WORKSPACE</small><br>`+pages.map(p=>btn(p,"go('"+p+"')").replace('<button',p==page?'<button class=on':'<button')).join('')+'<hr><b>'+me+'</b><br><small>'+S.role+' account</small><br>'+btn('Sign out ↗',"run('logout')")+'</aside><main><small>GROVE &nbsp; / &nbsp; '+S.role.toUpperCase()+' &nbsp; · &nbsp; '+S.today+'</small><h1 style="margin-top:10px">'+(page=='Overview'?({Admin:'Company overview',HR:'People operations',Employee:'My workspace'})[S.role]:page)+'</h1><div id="view"></div></main>'
  let v=document.getElementById('view'),pending=S.leave.filter(x=>x.status=='Pending').length
  if(page=='Overview'){
@@ -38,6 +38,10 @@ function draw(){
  }
  if(page=='Directory'){
  v.innerHTML=(S.role=='Admin'?card('New department',form('department',input('department','Department name'),'Add department')):'')+card('New employee',form('add',input('name','Full name')+input('email','Work email','email')+select('dept','Department',S.departments.map(x=>[x.name,x.name])),'Add employee'))+card('All employees','<div class=row oninput="filterStaff()"><input id=query placeholder="Search name or email">'+select('filter','Department',[['','All departments'],...S.departments.map(x=>[x.name,x.name])])+'</div><div id=staff></div>');filterStaff()
+ }
+ if(page=='Attendance'){
+ let shifts=S.attendance.filter(x=>x.start.startsWith(month)),done=shifts.filter(x=>x.finish)
+ v.innerHTML=(!manager?'<div class=row>'+btn('Check in',"run('in')")+btn('Check out',"run('out')")+'</div>':'')+card('Monthly summary','<input type=month value="'+month+'" onchange="month=this.value;draw()"><p>'+shifts.length+' shifts · '+done.length+' completed · '+(done.reduce((t,x)=>t+(Date.parse(x.finish.replace(' ','T'))-Date.parse(x.start.replace(' ','T'))),0)/3600000).toFixed(2)+' hours</p>'+table('Employee|Check-in|Check-out',shifts.map(x=>[person(x.id),x.start,x.finish||'On shift'])))
  }
 }
 function filterStaff(){
