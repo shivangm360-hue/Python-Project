@@ -712,3 +712,63 @@ def run_menu():
 if __name__ == "__main__":
     run_menu()
     
+import json
+import os
+
+
+def save_data_to_json(attendance_list, requests, filename="employee_data.json"):
+    data = {
+        "attendance": attendance_list,
+        "leave_requests": requests,
+    }
+    try:
+        with open(filename, mode="w", encoding="utf-8") as file:
+            json.dump(data, file, indent=4)
+        print(f"\nData saved successfully to {filename}")
+        return True
+    except (OSError, TypeError) as error:
+        print(f"\nFailed to save data: {error}")
+        return False
+
+
+def load_data_from_json(attendance_list, requests, filename="employee_data.json"):
+    if not os.path.exists(filename):
+        print(f"\nFile '{filename}' not found. Using current in-memory data.")
+        return False
+
+    try:
+        with open(filename, mode="r", encoding="utf-8") as file:
+            data = json.load(file)
+    except (OSError, json.JSONDecodeError) as error:
+        print(f"\nFailed to load data from '{filename}': {error}")
+        return False
+
+    if not isinstance(data, dict):
+        print(f"\nInvalid data format in '{filename}'.")
+        return False
+
+    loaded_attendance = data.get("attendance")
+    loaded_leaves = data.get("leave_requests")
+    if (
+        not isinstance(loaded_attendance, list)
+        or not isinstance(loaded_leaves, list)
+        or not all(isinstance(item, dict) for item in loaded_attendance)
+        or not all(isinstance(item, dict) for item in loaded_leaves)
+    ):
+        print(f"\nMissing valid attendance/leave records in '{filename}'.")
+        return False
+
+    attendance_list[:] = loaded_attendance
+    requests[:] = loaded_leaves
+    print(
+        f"\nLoaded {len(attendance_list)} attendance records and "
+        f"{len(requests)} leave requests from {filename}"
+    )
+    return True
+
+
+if os.path.exists("employee_data.json"):
+    load_data_from_json(attendance, leave_requests)
+else:
+    save_data_to_json(attendance, leave_requests)
+    
