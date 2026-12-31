@@ -612,9 +612,11 @@ def run_menu():
         print("10. Update Leave Status")
         print("11. Delete Attendance Record")
         print("12. Export CSV & JSON Reports")
+        print("13. Save Data to JSON")
+        print("14. Load Data from JSON")
         print("0. Exit")
 
-        choice = input("Enter option (0-12): ").strip()
+        choice = input("Enter option (0-14): ").strip()
 
         if choice == "1":
             attendance_and_leave_summary(attendance, leave_requests)
@@ -702,12 +704,33 @@ def run_menu():
         elif choice == "12":
             export_reports(attendance, leave_requests)
 
+        elif choice == "13":
+            filename = (
+                input("Save filename (default employee_data.json): ").strip()
+                or "employee_data.json"
+            )
+            save_data_to_json(attendance, leave_requests, filename)
+
+        elif choice == "14":
+            filename = (
+                input("Load filename (default employee_data.json): ").strip()
+                or "employee_data.json"
+            )
+            load_data_from_json(attendance, leave_requests, filename)
+
         elif choice == "0":
+            save_choice = (
+                input("Save changes to employee_data.json before exit? (y/n): ")
+                .strip()
+                .lower()
+            )
+            if save_choice == "y":
+                save_data_to_json(attendance, leave_requests)
             print("Exiting Employee Attendance Menu.")
             break
 
         else:
-            print("Invalid option. Please choose 0 to 12.")
+            print("Invalid option. Please choose 0 to 14.")
 
 if __name__ == "__main__":
     run_menu()
